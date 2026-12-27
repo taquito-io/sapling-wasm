@@ -1,8 +1,8 @@
 # Sapling Wasm
 
-[![npm](https://img.shields.io/npm/v/@taquito/sapling-wasm.svg?colorB=brightgreen)](https://www.npmjs.com/package/@taquito/sapling-wasm)
+[![npm](https://img.shields.io/npm/v/%40taquito%2Fsapling-wasm?color=brightgreen)](https://www.npmjs.com/package/@taquito/sapling-wasm)
 
-Sapling Wasm bindings around [Zcash Rust crates](https://github.com/zcash/librustzcash), maintained in the Taquito npm namespace from the ECAD-managed fork of [airgap-it/airgap-sapling](https://github.com/airgap-it/airgap-sapling).
+Sapling Wasm bindings around [Zcash Rust crates](https://github.com/zcash/librustzcash), maintained in the Taquito npm namespace under the vendor-neutral [`taquito-io`](https://github.com/taquito-io) organization (originally forked by ECAD Labs from [airgap-it/airgap-sapling](https://github.com/airgap-it/airgap-sapling)).
 
 ## Project Overview
 

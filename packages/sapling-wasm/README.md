@@ -1,6 +1,6 @@
 # Sapling Wasm
 
-[![npm](https://img.shields.io/npm/v/@taquito/sapling-wasm.svg?colorB=brightgreen)](https://www.npmjs.com/package/@taquito/sapling-wasm)
+[![npm](https://img.shields.io/npm/v/%40taquito%2Fsapling-wasm?color=brightgreen)](https://www.npmjs.com/package/@taquito/sapling-wasm)
 
 A Wasm wrapper around [Zcash Rust crates](https://github.com/zcash/librustzcash), published as part of the Taquito package namespace.
 
