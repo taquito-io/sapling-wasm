@@ -9,13 +9,13 @@
     "Papers.ch <contact@papers.ch>",
     "Jev Bjorsell <jev@ecadlabs.com>"
   ],
-  "homepage": "https://github.com/ecadlabs/sapling-wasm",
+  "homepage": "https://github.com/taquito-io/sapling-wasm",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ecadlabs/sapling-wasm.git"
+    "url": "git+https://github.com/taquito-io/sapling-wasm.git"
   },
   "bugs": {
-    "url": "https://github.com/ecadlabs/sapling-wasm/issues"
+    "url": "https://github.com/taquito-io/sapling-wasm/issues"
   },
   "packageManager": "npm@11.12.1",
   "engines": {

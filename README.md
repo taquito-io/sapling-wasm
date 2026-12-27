@@ -10,7 +10,7 @@ The project is divided into the following packages:
 - `sapling` - common sources in Rust, provides the Wasm bindings for [Zcash crates](https://github.com/zcash/librustzcash)
 - `sapling-wasm` - a JavaScript library using Wasm bindings from the `sapling` package
 
-The published npm package is `@taquito/sapling-wasm`. Repository ownership and maintenance live in the ECAD-managed fork at `ecadlabs/sapling-wasm`.
+The published npm package is `@taquito/sapling-wasm`. The source lives in [taquito-io/sapling-wasm](https://github.com/taquito-io/sapling-wasm).
 
 This repository was forked from the work of the AirGap team. We are grateful to the people behind `airgap-it/airgap-sapling` for the original implementation and foundation.
 
