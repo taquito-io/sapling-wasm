@@ -4,14 +4,14 @@
   "description": "Sapling Wasm bindings for Taquito and compatible consumers.",
   "author": "ECAD Labs Inc <info@ecadlabs.com>",
   "license": "MIT",
-  "homepage": "https://github.com/ecadlabs/sapling-wasm",
+  "homepage": "https://github.com/taquito-io/sapling-wasm",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ecadlabs/sapling-wasm.git",
+    "url": "git+https://github.com/taquito-io/sapling-wasm.git",
     "directory": "packages/sapling-wasm"
   },
   "bugs": {
-    "url": "https://github.com/ecadlabs/sapling-wasm/issues"
+    "url": "https://github.com/taquito-io/sapling-wasm/issues"
   },
   "publishConfig": {
     "access": "public"

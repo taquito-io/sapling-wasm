@@ -3,7 +3,7 @@ name = "airgap_sapling"
 version = "0.3.0"
 authors = ["ECAD Labs Inc <info@ecadlabs.com>", "Papers.ch <contact@papers.ch>"]
 description = "Sapling cryptography bindings for the @taquito/sapling-wasm package."
-repository = "https://github.com/ecadlabs/sapling-wasm"
+repository = "https://github.com/taquito-io/sapling-wasm"
 license = "MIT"
 edition = "2021"
 
