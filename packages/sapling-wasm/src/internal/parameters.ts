@@ -1,5 +1,5 @@
-import { WasmSapling } from './types'
-import { bytesFrom } from './utils'
+import { WasmSapling } from './types.js'
+import { bytesFrom } from './utils.js'
 
 export function __wasm__initParameters(
   sapling: WasmSapling,

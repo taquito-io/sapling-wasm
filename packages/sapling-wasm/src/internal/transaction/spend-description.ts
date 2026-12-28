@@ -1,8 +1,8 @@
-import { SaplingPaymentAddress, SaplingSpendDescription, SaplingUnsignedSpendDescription } from '../../types'
+import { SaplingPaymentAddress, SaplingSpendDescription, SaplingUnsignedSpendDescription } from '../../types.js'
 
-import { WasmSapling } from '../types'
-import { isPaymentAddress } from '../address/payment-address'
-import { bytesFrom, concatBytes, stringFrom } from '../utils'
+import { WasmSapling } from '../types.js'
+import { isPaymentAddress } from '../address/payment-address.js'
+import { bytesFrom, concatBytes, stringFrom } from '../utils.js'
 
 export function __wasm__spendDescriptionFromXsk(
   sapling: WasmSapling,

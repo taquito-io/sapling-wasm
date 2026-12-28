@@ -32,6 +32,9 @@ fn parse_index(index: &str) -> Result<Bip32Index, Bip32IndexError> {
     let value = digits
         .parse::<u32>()
         .map_err(|_| Bip32IndexError::ParseError)?;
+    if value >= MASK_HARD_DERIVATION {
+        return Err(Bip32IndexError::OutOfRange);
+    }
     Ok(Bip32Index::from_index(value | mask))
 }
 

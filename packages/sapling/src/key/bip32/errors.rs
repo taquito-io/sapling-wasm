@@ -20,6 +20,7 @@ pub enum Bip32IndexError {
     Empty,
     InvalidCharacter(Vec<String>),
     ParseError,
+    OutOfRange,
 }
 
 impl DetailedError for Bip32IndexError {
@@ -29,6 +30,7 @@ impl DetailedError for Bip32IndexError {
             Bip32IndexError::InvalidCharacter(unknown) => {
                 format!("unknown character `{}`", unknown.join(", "))
             }
+            Bip32IndexError::OutOfRange => String::from("child index must be less than 2^31"),
             Bip32IndexError::ParseError => String::from("could not parse bip32 index"),
         }
     }

@@ -45,7 +45,7 @@
     "build:node:wasm": "wasm-pack build ../sapling --target nodejs --out-dir ../sapling-wasm/pkg --out-name index --release -- --locked --features wasm_bindings",
     "build:browser:wasm": "wasm-pack build ../sapling --target web --out-dir ../sapling-wasm/pkg-web --out-name index --release -- --locked --features wasm_bindings",
     "build:node": "tsc --project tsconfig.node.json && node ../../scripts/finalize-node-build.js",
-    "build:browser": "tsc --project tsconfig.browser.json",
+    "build:browser": "tsc --project tsconfig.browser.json && node ../../scripts/finalize-browser-build.js",
     "build:types": "tsc --project tsconfig.types.json",
     "normalize:wasm-pack-output": "node ../../scripts/clean.js --wasm-ignore-files"
   }

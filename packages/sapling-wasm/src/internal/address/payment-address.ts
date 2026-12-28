@@ -1,7 +1,16 @@
-import { SaplingPaymentAddress } from '../../types'
-import { WasmSapling } from '../types'
+import { SaplingPaymentAddress } from '../../types.js'
+import { WasmSapling } from '../types.js'
 
-import { bytesFrom, bytesFromOfLength, isUint8Array } from '../utils'
+import { bytesFrom, bytesFromOfLength, isUint8Array } from '../utils.js'
+
+function diversifierIndexBytes(index: Uint8Array | string | number): Uint8Array {
+  // Returned indices are already little-endian. Short arrays and hex strings
+  // historically encode a big-endian number, including when zero-padded.
+  if (isUint8Array(index) && index.byteLength === 11) {
+    return index
+  }
+  return bytesFromOfLength(index, 11, 'index', 'Uint8Array, hex string or number').reverse()
+}
 
 export function getAddressFromXfvk(
   sapling: WasmSapling,
@@ -10,9 +19,7 @@ export function getAddressFromXfvk(
 ): SaplingPaymentAddress {
   const xfvkBytes: Uint8Array = bytesFrom(xfvk, 'viewingKey', '`Uint8Array` or hex string')
   const indexBytes: Uint8Array | undefined =
-    index !== undefined
-      ? bytesFromOfLength(index, 11, 'index', '`Uint8Array` or hex string').reverse() // LE
-      : undefined
+    index !== undefined ? diversifierIndexBytes(index) : undefined
 
   const address: Uint8Array =
     indexBytes !== undefined
@@ -31,7 +38,7 @@ export function getNextAddressFromXfvk(
   index: Uint8Array | string | number
 ): SaplingPaymentAddress {
   const xfvkBytes: Uint8Array = bytesFrom(xfvk, 'viewingKey', '`Uint8Array` or hex string')
-  const indexBytes: Uint8Array = bytesFromOfLength(index, 11, 'index', '`Uint8Array` or hex string').reverse() // LE
+  const indexBytes: Uint8Array = diversifierIndexBytes(index)
 
   const address: Uint8Array = sapling.nextPaymentAddressFromXfvk(xfvkBytes, indexBytes)
 

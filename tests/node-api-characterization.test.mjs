@@ -212,6 +212,95 @@ test('built Node package preserves alternate path viewing-key and address output
   assert.equal(bytesToHex(address.raw), '030ffb263a939e230e96dd0805ba6dbe98d91f30f3b1ac40a8bca48ce1304da1da1012f81415dd7061c5f1');
 });
 
+test('payment address lookup accepts its own nonzero little-endian index', async () => {
+  const key = await sapling.getExtendedFullViewingKey(seed0123, 'm/1/2h');
+  const address = await sapling.getPaymentAddressFromViewingKey(key, 1);
+  const original = address.index.slice();
+
+  assert.deepEqual(await sapling.getPaymentAddressFromViewingKey(key, address.index), address);
+  assert.deepEqual(address.index, original);
+  assert.deepEqual(await sapling.getPaymentAddressFromViewingKey(key, '0000000000000000000001'), address);
+});
+
+test('next payment address advances the supplied index in little-endian order', async () => {
+  const key = await sapling.getExtendedFullViewingKey(seed0123, 'm/1/2h');
+  const first = await sapling.getNextPaymentAddressFromViewingKey(key, 0);
+  const second = await sapling.getNextPaymentAddressFromViewingKey(key, first.index);
+
+  assert.equal(bytesToHex(first.index), '0100000000000000000000');
+  assert.equal(bytesToHex(second.index), '0300000000000000000000');
+  assert.deepEqual(second, await sapling.getNextPaymentAddressFromViewingKey(key, 1));
+  assert.deepEqual(await sapling.getPaymentAddressFromViewingKey(key, second.index), second);
+});
+
+test('numeric, short byte and hex address indices retain their existing order', async () => {
+  const key = await sapling.getExtendedFullViewingKey(seed0123, 'm/1/2h');
+  for (const lookup of [sapling.getPaymentAddressFromViewingKey, sapling.getNextPaymentAddressFromViewingKey]) {
+    const expected = await lookup(key, 258);
+    for (const index of ['0102', '0x0102', Uint8Array.of(1, 2)]) {
+      assert.deepEqual(await lookup(key, index), expected);
+    }
+    await assert.rejects(lookup(key, new Uint8Array(12)), /index/i);
+  }
+});
+
+test('both lookups preserve all 88 bits of a cross-realm diversifier index', async () => {
+  const key = await sapling.getExtendedFullViewingKey(seed0123, 'm/1/2h');
+  const index = vm.runInNewContext('Uint8Array.of(2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 128)');
+  const original = Uint8Array.from(index);
+  for (const [lookup, reference] of [
+    [sapling.getPaymentAddressFromViewingKey, wasmPkg.paymentAddressFromXfvk],
+    [sapling.getNextPaymentAddressFromViewingKey, wasmPkg.nextPaymentAddressFromXfvk]
+  ]) {
+    const expected = reference(key, original);
+    const { raw, index: actual } = await lookup(key, index);
+    assert.deepEqual(Uint8Array.from(index), original);
+    assert.deepEqual(actual, expected.slice(0, 11));
+    assert.deepEqual(raw, expected.slice(11));
+  }
+});
+
+test('key derivation accepts both master forms and the largest 31-bit child', async () => {
+  for (const derive of [sapling.getExtendedSpendingKey, sapling.getExtendedFullViewingKey]) {
+    assert.deepEqual(await derive(seed0123, 'm'), await derive(seed0123, 'm/'));
+    const soft = await derive(seed0123, 'm/2147483647');
+    const hard = await derive(seed0123, 'm/2147483647h');
+    assert.notDeepEqual(soft, hard);
+    assert.deepEqual(hard, await derive(seed0123, "m/2147483647'"));
+  }
+});
+
+for (const path of [
+  'm44/1', 'mistake', 'é/1', 'mé/1', 'm//1', 'm//', 'm/1/',
+  'm/2147483648', 'm/2147483648h', "m/4294967295'"
+]) {
+  test(`key derivation rejects invalid path ${path}`, async () => {
+    for (const derive of [sapling.getExtendedSpendingKey, sapling.getExtendedFullViewingKey]) {
+      await assert.rejects(derive(seed0123, path), /sapling error/i);
+    }
+  });
+}
+
+test('Merkle depths accept integer endpoints and reject partial or lossy conversions', async () => {
+  const child = new Uint8Array(32);
+  for (const depth of [0, 62]) {
+    assert.deepEqual(
+      await sapling.merkleHash(` +${depth} `, child, child),
+      await sapling.merkleHash(depth, child, child)
+    );
+  }
+  const maximum = await sapling.merkleHash(62, child, child);
+  for (const depth of ['62', '0X3E']) {
+    assert.deepEqual(await sapling.merkleHash(depth, child, child), maximum);
+  }
+  for (const depth of [
+    'bad', '', '  ', '1oops', '1.5', '1e1', '0x', '0x1z', '0b10', '0o10', '-1', '63',
+    '4294967296', '0x100000000', '-0x100000000', NaN, Infinity, 1.5, 2 ** 32, -(2 ** 32), -1, 63
+  ]) {
+    await assert.rejects(sapling.merkleHash(depth, child, child), /depth/i, String(depth));
+  }
+});
+
 test('built Node package preserves Sapling merkle hashing outputs', async () => {
   // Authoritative source:
   // https://raw.githubusercontent.com/zcash/zcash-test-vectors/master/zcash_test_vectors/sapling/merkle_tree.py

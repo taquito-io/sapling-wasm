@@ -1,2 +1,2 @@
-export * from '../types'
-export * from './sapling'
+export type * from '../types.js'
+export * from './sapling.js'

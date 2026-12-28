@@ -1,8 +1,8 @@
-import { SaplingOutputDescription, SaplingPartialOutputDescription, SaplingPaymentAddress } from '../../types'
+import { SaplingOutputDescription, SaplingPartialOutputDescription, SaplingPaymentAddress } from '../../types.js'
 
-import { WasmSapling } from '../types'
-import { isPaymentAddress } from '../address/payment-address'
-import { bytesFrom, stringFrom } from '../utils'
+import { WasmSapling } from '../types.js'
+import { isPaymentAddress } from '../address/payment-address.js'
+import { bytesFrom, stringFrom } from '../utils.js'
 
 export function __wasm__outputDescriptionFromXfvk(
   sapling: WasmSapling,

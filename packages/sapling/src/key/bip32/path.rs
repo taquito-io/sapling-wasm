@@ -1,5 +1,4 @@
 use crate::common::errors::{CausedBy, SaplingError};
-use crate::common::utils::assert_utils::assert_value_or_error;
 use crate::key::bip32::errors::Bip32PathError;
 use crate::key::bip32::index::create_index;
 use crate::key::bip32::index::Bip32Index;
@@ -13,50 +12,23 @@ impl Bip32Path {
     fn empty() -> Bip32Path {
         Bip32Path { indices: vec![] }
     }
-
-    fn new(indices: &[Bip32Index]) -> Bip32Path {
-        Bip32Path {
-            indices: indices.to_owned(),
-        }
-    }
 }
 
 pub fn split_path(path: &str) -> Result<Bip32Path, SaplingError> {
-    assert_path_non_empty(path).map_err(SaplingError::caused_by)?;
-    assert_path_prefixed(path).map_err(SaplingError::caused_by)?;
-
-    let indices_iterator = path
-        .trim_end_matches('/') // remove leading and trailing `/`
-        .split('/') // split indices
-        .skip(1) // skip the `m` prefix
-        .map(|s| create_index(s));
-
-    let indices = unwrap_valid_indices(indices_iterator)?;
-
-    Ok(Bip32Path::new(&indices))
-}
-
-fn assert_path_non_empty(path: &str) -> Result<(), Bip32PathError> {
-    assert_value_or_error(!path.is_empty(), Bip32PathError::Empty)
-}
-
-fn assert_path_prefixed(path: &str) -> Result<(), Bip32PathError> {
-    assert_value_or_error(&path[..1] == "m", Bip32PathError::MissingPrefix)
-}
-
-fn unwrap_valid_indices<I>(indices: I) -> Result<Vec<Bip32Index>, SaplingError>
-where
-    I: Iterator<Item = Result<Bip32Index, SaplingError>>,
-{
-    let mut valid_indices: Vec<Bip32Index> = vec![];
-    for result in indices {
-        match result {
-            Ok(index) => valid_indices.push(index),
-            Err(err) => return Err(err),
-        }
+    match path {
+        "" => return Err(SaplingError::caused_by(Bip32PathError::Empty)),
+        "m" | "m/" => return Ok(Bip32Path::empty()),
+        _ => {}
     }
 
-    Ok(valid_indices)
+    let children = path
+        .strip_prefix("m/")
+        .ok_or_else(|| SaplingError::caused_by(Bip32PathError::MissingPrefix))?;
+    let indices = children
+        .split('/')
+        .map(create_index)
+        .collect::<Result<_, _>>()?;
+    Ok(Bip32Path { indices })
 }
 
 #[cfg(test)]
@@ -103,6 +75,16 @@ mod tests {
 
         for (actual, expected) in actual_expected {
             assert_eq!(actual, *expected);
+        }
+    }
+
+    #[test]
+    fn rejects_non_ascii_root_without_panicking() {
+        for path in ["é/1", "mé/1", "€/1"] {
+            assert_eq!(
+                split_path(path).unwrap_err(),
+                SaplingError::caused_by(Bip32PathError::MissingPrefix)
+            );
         }
     }
 

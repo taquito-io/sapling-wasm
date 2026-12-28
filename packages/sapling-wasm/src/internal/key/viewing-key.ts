@@ -1,5 +1,5 @@
-import { WasmSapling } from '../types'
-import { bytesFrom } from '../utils'
+import { WasmSapling } from '../types.js'
+import { bytesFrom } from '../utils.js'
 
 export function __wasm__xfvk(sapling: WasmSapling, seed: Uint8Array | string, derivationPath: string): Uint8Array {
   const seedBytes: Uint8Array = bytesFrom(seed, 'seed', '`Uint8Array` or hex string')

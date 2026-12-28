@@ -4,35 +4,35 @@ import {
   getNextAddressFromXfvk,
   getPkdFromRawAddress,
   getRawAddressFromIvk
-} from '../internal/address/payment-address'
-import { __wasm__pak_from_xsk } from '../internal/key/authorizing-key'
-import { __wasm__keyAgreement } from '../internal/key/key-agreement'
-import { __wasm__xsk } from '../internal/key/spending-key'
-import { __wasm__ivk, __wasm__ovk, __wasm__xfvk, __wasm__xfvkFromXsk } from '../internal/key/viewing-key'
-import { __wasm__initParameters } from '../internal/parameters'
-import { __wasm__bindingSignature } from '../internal/transaction/binding-signature'
-import { __wasm__verifyCmu } from '../internal/transaction/commitment'
-import { __wasm__merkleHashForDepth } from '../internal/transaction/merkle-tree'
-import { __wasm__computeNf } from '../internal/transaction/nullifier'
+} from '../internal/address/payment-address.js'
+import { __wasm__pak_from_xsk } from '../internal/key/authorizing-key.js'
+import { __wasm__keyAgreement } from '../internal/key/key-agreement.js'
+import { __wasm__xsk } from '../internal/key/spending-key.js'
+import { __wasm__ivk, __wasm__ovk, __wasm__xfvk, __wasm__xfvkFromXsk } from '../internal/key/viewing-key.js'
+import { __wasm__initParameters } from '../internal/parameters.js'
+import { __wasm__bindingSignature } from '../internal/transaction/binding-signature.js'
+import { __wasm__verifyCmu } from '../internal/transaction/commitment.js'
+import { __wasm__merkleHashForDepth } from '../internal/transaction/merkle-tree.js'
+import { __wasm__computeNf } from '../internal/transaction/nullifier.js'
 import {
   __wasm__deriveEpkFromEsk,
   __wasm__outputDescriptionFromXfvk,
   __wasm__partialOutputDescription
-} from '../internal/transaction/output-description'
+} from '../internal/transaction/output-description.js'
 import {
   __wasm__spendDescriptionFromXsk,
   __wasm__signSpendDescriptionWithXsk,
   __wasm__spendDescriptionFromPak
-} from '../internal/transaction/spend-description'
-import { WasmSapling } from '../internal/types'
-import { rejectPromise } from '../internal/utils'
+} from '../internal/transaction/spend-description.js'
+import { WasmSapling } from '../internal/types.js'
+import { rejectPromise } from '../internal/utils.js'
 import {
   SaplingOutputDescription,
   SaplingPartialOutputDescription,
   SaplingPaymentAddress,
   SaplingSpendDescription,
   SaplingUnsignedSpendDescription
-} from '../types'
+} from '../types.js'
 
 let isInitialized: boolean = false
 const saplingPromise: Promise<WasmSapling> = import('../../pkg-web/index.js')
@@ -74,7 +74,8 @@ export async function initParameters(
  * Create an extended spending key from the given seed.
  *
  * @param {Uint8Array|string} seed A seed from which the key will be derived
- * @param {string} derivationPath A valid BIP39 derivation path
+ * @param {string} derivationPath A derivation path rooted at m or m/ with 31-bit child indices.
+ * Append h or an apostrophe to harden a child.
  * @returns {Promise<Uint8Array>} The generated extended spending key
  */
 export async function getExtendedSpendingKey(
@@ -94,7 +95,8 @@ export async function getExtendedSpendingKey(
  * Create an extended full viewing key from the given seed.
  *
  * @param {Uint8Array|string} seed A seed from which the key will be derived
- * @param {string} derivationPath A valid BIP39 derivation path
+ * @param {string} derivationPath A derivation path rooted at m or m/ with 31-bit child indices.
+ * Append h or an apostrophe to harden a child.
  * @returns {Promise<Uint8Array>} The generated extended full viewing key
  */
 export async function getExtendedFullViewingKey(
@@ -180,7 +182,9 @@ export async function getIncomingViewingKey(viewingKey: Uint8Array | string): Pr
  * Derive a payment address from the given extended full viewing key.
  *
  * @param {Uint8Array|string} viewingKey An extended full viewing key
- * @param {Uint8Array|string|number|undefined} [index] An 11-byte diversifier index used to determine which diversifier should be used to derive the address. If not present, a new diversifier index is created with a default value of [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]. If provided as bytes, it is expected to be in the little-endian (LE) format.
+ * @param {Uint8Array|string|number|undefined} [index] Starting index, defaulting to zero.
+ * Pass the returned 11-byte little-endian index directly.
+ * Hex strings and shorter byte arrays represent big-endian numbers.
  * @returns {Promise<SaplingPaymentAddress>} The derived payment address
  */
 export async function getPaymentAddressFromViewingKey(
@@ -200,7 +204,8 @@ export async function getPaymentAddressFromViewingKey(
  * Derive next valid payment address from the given extended full viewing key and current diversifier index.
  *
  * @param {Uint8Array|string} viewingKey An extended full viewing key
- * @param {Uint8Array|string|number} index The last used 11-byte diversifier index. If provided as bytes, it is expected to be in the little-endian (LE) format.
+ * @param {Uint8Array|string|number} index The last used 11-byte diversifier index. Pass the returned 11-byte little-endian index directly.
+ * Hex strings and shorter byte arrays represent big-endian numbers.
  * @returns {Promise<SaplingPaymentAddress>} The derived payment address
  */
 export async function getNextPaymentAddressFromViewingKey(
@@ -552,7 +557,7 @@ export async function computeNullifier(
 /**
  * Compute a Merkle Tree parent hash for the specified depth and its children.
  *
- * @param {string|number} depth The depth of the tree, cannot be larger than 62
+ * @param {string|number} depth An integer from 0 to 62, in decimal or hexadecimal
  * @param {Uint8Array|string} lhs A 32-byte child hash
  * @param {Uint8Array|string} rhs A 32-byte child hash
  * @returns {Promise<Uint8Array>} The computed parent hash
