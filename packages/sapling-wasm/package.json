@@ -1,6 +1,6 @@
 {
   "name": "@taquito/sapling-wasm",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Sapling Wasm bindings for Taquito and compatible consumers.",
   "author": "ECAD Labs Inc <info@ecadlabs.com>",
   "license": "MIT",
