@@ -19,30 +19,24 @@ wasm_bindings = [
     "console_error_panic_hook",
     "getrandom/wasm-bindgen",
     "wasm-bindgen",
-    "web-sys",
-    "zcash_proofs/local-prover"
 ]
 
 [dependencies]
 bellman = { version = "0.8.1", default-features = false }
-blake2b_simd = "0.5.11"
 blake2s_simd = "0.5.11"
 bls12_381 = "0.3.1"
 ff = "0.8.0"
-funty = "=1.1.0"
 getrandom = "=0.1.1"
 group = "0.8.0"
 jubjub = "0.5.1"
 rand_core = "0.5.1"
-regex = "1.4.2"
 subtle = "2.3.0"
 zcash_primitives = "0.5.0"
 zcash_proofs = { version = "0.5.0", default-features = false }
 
 console_error_panic_hook = { version = "0.1.7", optional = true }
-wasm-bindgen = { version = "0.2.118", optional = true }
-web-sys = { version = "0.3.95", features = ["console"], optional = true }
+wasm-bindgen = { version = "0.2.131", optional = true }
 
 [dev-dependencies]
 hex = "0.4.3"
-wasm-bindgen-test = "0.3.68"
+wasm-bindgen-test = "0.3.81"
