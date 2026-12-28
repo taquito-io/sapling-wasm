@@ -1,17 +1,9 @@
-use regex::Regex;
 use zcash_primitives::zip32::ChildIndex;
 
 use crate::common::errors::{CausedBy, SaplingError};
-use crate::common::utils::regex_utils::{contains_chars_re, not_contains_chars_re};
-
-use super::errors::Bip32IndexError;
-use crate::common::utils::assert_utils::{assert_value, assert_value_or_error};
+use crate::key::bip32::errors::Bip32IndexError;
 
 const MASK_HARD_DERIVATION: u32 = 0x8000_0000;
-const MASK_SOFT_DERIVATION: u32 = 0x0000_0000;
-
-const VALID_INDEX_CHARACTERS_RE: &str = "0-9";
-const VALID_IS_HARD_CHARACTERS_RE: &str = "'h";
 
 pub type Bip32Index = ChildIndex;
 
@@ -20,68 +12,27 @@ pub fn create_index(index: &str) -> Result<Bip32Index, SaplingError> {
 }
 
 fn parse_index(index: &str) -> Result<Bip32Index, Bip32IndexError> {
-    assert_index_non_empty(index)?;
-    assert_index_valid(index)?;
-
-    let is_hard = is_hard_index(index);
-    let index_end = get_index_end(index, is_hard);
-
-    let index = &index[..index_end];
-    let index = index
-        .parse::<u32>()
-        .or_else(|_| Err(Bip32IndexError::ParseError))?;
-    let index = mask_index(index, is_hard);
-
-    Ok(Bip32Index::from_index(index))
-}
-
-fn assert_index_non_empty(index: &str) -> Result<(), Bip32IndexError> {
-    assert_value_or_error(!index.is_empty(), Bip32IndexError::Empty)
-}
-
-fn assert_index_valid(index: &str) -> Result<(), Bip32IndexError> {
-    let invalid_regex = {
-        let invalid_re =
-            not_contains_chars_re(&[VALID_INDEX_CHARACTERS_RE, VALID_IS_HARD_CHARACTERS_RE]);
-        Regex::new(&invalid_re).expect("could not check bip32 index, invalid regular expression")
-    };
-
-    assert_value(!invalid_regex.is_match(index)).map_err(|_| {
-        let invalid: Vec<String> = invalid_regex
-            .find_iter(index)
-            .map(|m| index[m.start()..m.end()].to_string())
-            .collect();
-        Bip32IndexError::InvalidCharacter(invalid)
-    })
-}
-
-fn is_hard_index(index: &str) -> bool {
-    let is_hard_regex = {
-        let is_hard_re = contains_chars_re(&[VALID_IS_HARD_CHARACTERS_RE]);
-        Regex::new(&is_hard_re)
-            .expect("could not create bip32 index, invalid `is_hard` regular expression")
-    };
-
-    is_hard_regex.is_match(index)
-}
-
-fn get_index_end(index: &str, is_hard: bool) -> usize {
-    let len = index.len();
-    if is_hard {
-        len - 1
-    } else {
-        len
+    if index.is_empty() {
+        return Err(Bip32IndexError::Empty);
     }
-}
 
-fn mask_index(index: u32, is_hard: bool) -> u32 {
-    let mask = if is_hard {
-        MASK_HARD_DERIVATION
-    } else {
-        MASK_SOFT_DERIVATION
+    let invalid: Vec<String> = index
+        .chars()
+        .filter(|c| !c.is_ascii_digit() && *c != 'h' && *c != '\'')
+        .map(|c| c.to_string())
+        .collect();
+    if !invalid.is_empty() {
+        return Err(Bip32IndexError::InvalidCharacter(invalid));
+    }
+
+    let (digits, mask) = match index.strip_suffix(['h', '\'']) {
+        Some(digits) => (digits, MASK_HARD_DERIVATION),
+        None => (index, 0),
     };
-
-    index | mask
+    let value = digits
+        .parse::<u32>()
+        .map_err(|_| Bip32IndexError::ParseError)?;
+    Ok(Bip32Index::from_index(value | mask))
 }
 
 #[cfg(test)]
@@ -143,6 +94,16 @@ mod tests {
 
         for (actual, expected) in actual_expected {
             assert_eq!(actual, *expected);
+        }
+    }
+
+    #[test]
+    fn rejects_misplaced_or_repeated_hardening_markers() {
+        for index in ["h", "1h2", "1''", "1'h", "1h'"] {
+            assert_eq!(
+                create_index(index).unwrap_err(),
+                SaplingError::caused_by(Bip32IndexError::ParseError)
+            );
         }
     }
 

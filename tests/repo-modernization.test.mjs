@@ -86,7 +86,10 @@ test('npm pack includes both wasm-pack payload directories', () => {
       encoding: 'utf8',
     }
   );
-  const [{ files }] = JSON.parse(packOutput);
+  // npm 11 returns an array and npm 12 keys the results by package name.
+  const packages = Object.values(JSON.parse(packOutput));
+  assert.equal(packages.length, 1);
+  const [{ files }] = packages;
   const packedPaths = files.map(({ path }) => path);
 
   assert.match(packedPaths.join('\n'), /pkg\/index_bg\.wasm/);

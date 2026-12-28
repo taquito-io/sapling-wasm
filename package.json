@@ -25,7 +25,7 @@
     "packages/sapling-wasm"
   ],
   "scripts": {
-    "clean": "rimraf node_modules packages/sapling-wasm/node_modules packages/sapling-wasm/dist packages/sapling-wasm/pkg packages/sapling-wasm/pkg-web",
+    "clean": "node scripts/clean.js --all",
     "build": "npm run -w @taquito/sapling-wasm build",
     "lint": "eslint",
     "test": "npm run lint && npm run test:repo && npm run test:rust",
@@ -38,11 +38,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^22.20.5",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0",
-    "rimraf": "^6.1.4",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.77.0"
   }
 }
