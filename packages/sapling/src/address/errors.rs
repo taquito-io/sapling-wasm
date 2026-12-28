@@ -1,5 +1,6 @@
 use std::io;
 
+use crate::address::indexed_address::INDEXED_ADDRESS_LENGTH;
 use crate::common::errors::DetailedError;
 
 #[derive(Debug)]
@@ -50,7 +51,9 @@ impl DetailedError for IndexedAddressError {
 
         match self {
             InvalidAddressLength(len) => {
-                format!("invalid address length, expected 43, got {}", len)
+                format!(
+                    "invalid indexed address length, expected {INDEXED_ADDRESS_LENGTH}, got {len}"
+                )
             }
             SerializationFailed(err) => err.to_string(),
         }

@@ -53,7 +53,7 @@ test('sapling-wasm keeps the current runtime export surface', () => {
   assert.equal(packageJson.types, 'dist/index.d.ts');
 });
 
-test('published package exposes a native ESM browser entry and ships the wasm asset', () => {
+test('published browser entry loads its Wasm asset through native ESM', async (t) => {
   const packageJson = readJson('packages/sapling-wasm/package.json');
 
   assert.deepEqual(packageJson.files, ['dist', 'pkg', 'pkg-web', 'README.md']);
@@ -66,15 +66,23 @@ test('published package exposes a native ESM browser entry and ships the wasm as
     default: './dist/browser/index.js'
   });
 
-  const browserEntry = readText('packages/sapling-wasm/dist/browser/index.js');
+  const workspace = new URL('packages/sapling-wasm/', repoRoot);
+  const wasmUrl = new URL('pkg-web/index_bg.wasm', workspace);
+  const entry = new URL(packageJson.exports['.'].browser, workspace);
+  assert.doesNotMatch(readFileSync(entry, 'utf8'), /module\.exports|\brequire\(|__webpack_require__/);
+  // Native module resolution with local file access in place of an HTTP server.
+  const fetchAsset = t.mock.method(globalThis, 'fetch', async (resource) => {
+    const url = new URL(resource instanceof Request ? resource.url : resource);
+    assert.equal(url.href, wasmUrl.href);
+    return new Response(readFileSync(wasmUrl), { headers: { 'Content-Type': 'application/wasm' } });
+  });
 
-  assert.match(browserEntry, /^export \* from ['"]\.\.\/types['"];/m);
-  assert.doesNotMatch(browserEntry, /\bmodule\.exports\b/);
-  assert.doesNotMatch(browserEntry, /\brequire\(/);
-  assert.doesNotMatch(browserEntry, /__webpack_require__/);
-
-  assert.equal(existsSync(new URL('packages/sapling-wasm/pkg/index_bg.wasm', repoRoot)), true);
-  assert.equal(existsSync(new URL('packages/sapling-wasm/pkg-web/index_bg.wasm', repoRoot)), true);
+  const browser = await import(entry);
+  const node = await import(new URL(packageJson.exports['.'].node, workspace));
+  const seed = Uint8Array.from({ length: 32 }, (_, i) => i);
+  const key = await node.getExtendedFullViewingKey(seed, 'm/1/2h');
+  assert.deepEqual(await browser.getExtendedFullViewingKey(seed, 'm/1/2h'), key);
+  assert.equal(fetchAsset.mock.callCount(), 1);
 });
 
 test('npm pack includes both wasm-pack payload directories', () => {
@@ -92,6 +100,8 @@ test('npm pack includes both wasm-pack payload directories', () => {
   const [{ files }] = packages;
   const packedPaths = files.map(({ path }) => path);
 
+  assert.ok(packedPaths.includes('dist/browser/index.js'));
+  assert.ok(packedPaths.includes('dist/browser/sapling.js'));
   assert.match(packedPaths.join('\n'), /pkg\/index_bg\.wasm/);
   assert.match(packedPaths.join('\n'), /pkg-web\/index\.js/);
   assert.match(packedPaths.join('\n'), /pkg-web\/index_bg\.wasm/);

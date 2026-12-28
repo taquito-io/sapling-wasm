@@ -1,5 +1,5 @@
-import { WasmSapling } from '../types'
-import { bytesFrom, equalsBytes, stringFrom } from '../utils'
+import { WasmSapling } from '../types.js'
+import { bytesFrom, equalsBytes, stringFrom } from '../utils.js'
 
 export function __wasm__verifyCmu(
   sapling: WasmSapling,

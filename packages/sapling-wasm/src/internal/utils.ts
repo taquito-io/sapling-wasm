@@ -126,18 +126,6 @@ export function isHexString(value: unknown): value is string {
 
 // Number
 
-export function numberFrom(value: number | string, name?: string, expectedType?: string): number {
-  if (typeof value === 'number') {
-    return value
-  } else if (typeof value === 'string') {
-    const trimmed = value.trim()
-
-    return Number.parseInt(trimmed, /^[+-]?0[xX]/.test(trimmed) ? 16 : 10)
-  } else {
-    throw invalidTypeError(name, expectedType)
-  }
-}
-
 export function stringFrom(value: number | string | bigint, name?: string, expectedType?: string): string {
   if (typeof value === 'string') {
     return value

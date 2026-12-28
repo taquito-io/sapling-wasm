@@ -1,5 +1,5 @@
-import { WasmSapling } from '../types'
-import { bytesFrom, stringFrom } from '../utils'
+import { WasmSapling } from '../types.js'
+import { bytesFrom, stringFrom } from '../utils.js'
 
 export function __wasm__computeNf(
   sapling: WasmSapling,

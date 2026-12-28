@@ -43,6 +43,22 @@ console.log(
 
 More advanced examples can be found in `./examples`.
 
+## Input compatibility
+
+Pass `address.index` directly to either payment address lookup. It is an 11-byte
+little-endian value. If you reversed those bytes to work around earlier versions,
+remove that reversal. Numeric indices, hex strings and shorter byte arrays keep
+their previous meaning. Hex strings and shorter arrays are big-endian.
+
+Key derivation accepts `m` and `m/` for the master key. Child paths such as
+`m/1/2h` use decimal indices from 0 through 2147483647 with an optional `h` or
+apostrophe for hardening. Empty child components, including a trailing slash
+after a child, are rejected. When restoring an existing account, verify the
+derived address against a known address before using a corrected path.
+
+`merkleHash` accepts integer depths from 0 through 62, including decimal and
+`0x`-prefixed hexadecimal strings. Fractional or partially parsed depths now fail.
+
 ## Development
 
 ```bash
